@@ -1,3 +1,4 @@
+let money = 0
 const balls = [
  { name: "basketball", priceDollar: 339, image: "https://www.stigaus.com/cdn/shop/files/stiga-one-star-sports-themed-table-tennis-balls_tabletennisballs__t1405-1_3_1000x.png?v=1709074182"},
  { name: "basketball", priceDollar: 541, image:  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3tMgbJmPINJozGbS2vYjYA7EGIieWIxC5rMzFDCbp0Q&s=10"},
@@ -6,6 +7,7 @@ const balls = [
  { name: "baseball", priceDollar: 281, image: "https://cdn11.bigcommerce.com/s-1d7v646c9d/images/stencil/1024x1024/products/300/875/PB1S-Baseball__89510.1535572423.jpg?c=2"},
  { name: "baseball", priceDollar: 320, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ27NpKhC3IVmTaVYtzCvYEclEiUICNgcJHWV4aivHOkg&s=10"},
 ];
+const moneybox = document.getElementById("money-box")
 function showBalls(ballsList) {
     const ballContainer = document.getElementById("ball-container");
     ballContainer.replaceChildren();
@@ -33,3 +35,8 @@ searchbar.addEventListener("input",function(eventIn){
 showBalls (balls.filter(function(ball){
     return ball.name.includes(searchbar.value);
 }));
+
+document.getElementById("freemoneybutton").addEventListener("click",function(){
+    money+=2
+    moneybox.textContent = money
+})
