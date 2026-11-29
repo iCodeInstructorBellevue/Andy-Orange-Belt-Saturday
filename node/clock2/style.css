@@ -1,0 +1,14 @@
+#stopwatch {
+    font-size: 100px;
+    color: cyan;
+}
+.good {
+    height: 500px;
+    width: 500px;
+    opacity: 100%;
+}
+.bad {
+    height: 0px;
+    width: 0px;
+    opacity: 0;
+}
