@@ -29,7 +29,7 @@ const imgs = ["https://i.pinimg.com/474x/36/c8/f8/36c8f88e338325431860f1fbbab69e
               "https://pub-e6e58aeeeb9c474fb0d35a5f6f05b8ca.r2.dev/uploads/icon/255545_2025_10_18_08_39_56_TIBNwW_300x300_icon.png",
               "https://media.tenor.com/ro4F5ZUVNfsAAAAe/dumb-hamster.png"]
 
-const sfx = ["https://www.myinstants.com//media/sounds/shinese-gong.mp3",
+const sfx = ["https://www.myinstants.com/media/sounds/shinese-gong.mp3",
              "https://www.myinstants.com/media/sounds/vine-boom.mp3",
              "https://www.myinstants.com/media/sounds/nuke-bomb.mp3",
              "https://www.myinstants.com/media/sounds/fahh-and-vine-boom.mp3",
@@ -41,6 +41,9 @@ const sfx = ["https://www.myinstants.com//media/sounds/shinese-gong.mp3",
              "https://www.myinstants.com/media/sounds/nom-nom-nom_gPJiWn4.mp3",
 ]
 
+const stopWatchModeClassNames = ["mode1", "mode2", "mode3", "mode4", "mode5", "mode6"]
+let prevStopWatchClassName = null
+
 pressThing.textContent = "Press Me"
 pressThing.addEventListener("click", function () {
     const nowTime = Date.now()
@@ -50,6 +53,7 @@ pressThing.addEventListener("click", function () {
         const audio = new Audio(sfx[Math.floor(Math.random() * sfx.length)])
         audio.volume = 0.5
         audio.play()
+        
         thing.classList.remove("bad")
         thing.classList.add("good")
         thing.src = imgs[Math.floor(Math.random() * imgs.length)]
@@ -57,6 +61,12 @@ pressThing.addEventListener("click", function () {
         thing.classList.remove("good")
         thing.classList.add("bad")
     }
+    const newStopWatchName = stopWatchModeClassNames[Math.floor(Math.random() * stopWatchModeClassNames.length)]
+    stopwatch.classList.add(newStopWatchName)
+    if (prevStopWatchClassName !== null) {
+        stopwatch.classList.remove(prevStopWatchClassName)
+    }
+    prevStopWatchClassName = newStopWatchName
     lastTime = nowTime
     nextSeconds = Math.ceil(Math.random() * 10)
     nextSecondsText.textContent = "Press button in " + nextSeconds + " seconds"
@@ -64,8 +74,10 @@ pressThing.addEventListener("click", function () {
 
 setInterval(function () {
     const nowTime = Date.now()
-    const secondsSinceClick = (nowTime - lastTime) / 1000
-    stopwatch.textContent = secondsSinceClick
+    const rawSecondsSinceClick = (nowTime - lastTime) / 1000
+    const secondsSinceClick = rawSecondsSinceClick % 60
+    const minutesSinceClick = Math.floor(rawSecondsSinceClick / 60)
+    stopwatch.textContent = minutesSinceClick + " : " + secondsSinceClick
 }, 10)
 
 document.body.appendChild(stopwatch)

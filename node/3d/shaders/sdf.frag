@@ -251,7 +251,7 @@ float map(vec3 point) {
     // return shapeDonut(point, 0.75, 0.25);
 
     // --- LEVEL 4: Capsule ---
-    // return shapeCapsule(point, 0.5, 0.35);
+    // return shapeCapsule(point, 0.2, 0.2);
 
     // --- LEVEL 5: Hollow Box with Liquid Orbiting Sphere ---
     // float outerBox = shapeBox(point, vec3(0.65, 0.65, 0.65), 0.08);
@@ -361,62 +361,102 @@ float voronoi(vec2 x, float edgeThickness, float smoothness) {
     return smoothstep(edgeThickness, edgeThickness + smoothness, md);
 }
 
-float hashWorld(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
+// 1. 3D Hash [0.0, 1.0] (Replaces 2D hashWorld)
+float hashWorld(vec3 p3) {
+    p3 += 0.0;
+    uvec3 q = floatBitsToUint(p3);
+    q = ((q >> 16u) ^ q.yzx) * 1111111111u;
+    q = ((q >> 16u) ^ q.yzx) * 1111111111u;
+    q = ((q >> 16u) ^ q.yzx) * 1111111111u;
+    return float(q.x) * (1.0 / float(0xffffffffu));
 }
 
-// 2. Smooth 2D Value Noise
-float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
+// 2. Smooth 3D Value Noise
+float noise(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
     // Cubic Hermite curve for smooth interpolation
-    vec2 u = f * f * (3.0 - 2.0 * f);
+    vec3 u = f * f * (3.0 - 2.0 * f);
 
-    float a = hashWorld(i);
-    float b = hashWorld(i + vec2(1.0, 0.0));
-    float c = hashWorld(i + vec2(0.0, 1.0));
-    float d = hashWorld(i + vec2(1.0, 1.0));
+    // Sample all 8 corners of the 3D grid cube
+    float a = hashWorld(i + vec3(0.0, 0.0, 0.0));
+    float b = hashWorld(i + vec3(1.0, 0.0, 0.0));
+    float c = hashWorld(i + vec3(0.0, 1.0, 0.0));
+    float d = hashWorld(i + vec3(1.0, 1.0, 0.0));
+    
+    float e = hashWorld(i + vec3(0.0, 0.0, 1.0));
+    float f2 = hashWorld(i + vec3(1.0, 0.0, 1.0));
+    float g = hashWorld(i + vec3(0.0, 1.0, 1.0));
+    float h = hashWorld(i + vec3(1.0, 1.0, 1.0));
 
-    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+    // Trilinear interpolation across X, Y, and Z
+    float z0 = mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+    float z1 = mix(mix(e, f2, u.x), mix(g, h, u.x), u.y);
+
+    return mix(z0, z1, u.z);
 }
 
-// 3. Fractional Brownian Motion (layers detail)
-float fbm(vec2 p) {
+// 3. 3D Fractional Brownian Motion (layers detail)
+float fbm(vec3 p) {
     float value = 0.0;
     float amplitude = 0.5;
     
-    // Rotation matrix to prevent grid-aligned artifacts
-    mat2 rot = mat2(cos(0.5), sin(0.5), -sin(0.5), cos(0.5));
+    // 3D rotation matrix (rotates around both Z and X axes) to prevent 3D grid-aligned artifacts
+    float c = cos(0.5);
+    float s = sin(0.5);
+    mat3 rot = mat3(
+        c,     s,     0.0,
+       -s * c, c * c, s,
+        s * s,-c * s, c
+    );
     
     for (int i = 0; i < 6; i++) {
         value += amplitude * noise(p);
-        p = rot * p * 2.0 + vec2(100.0);
+        p = rot * p * 2.0 + vec3(100.0);
         amplitude *= 0.5;
     }
     return value;
 }
 
 // 4. Main World Map Function
-// Input: vec2 uv (scale your UVs before passing, e.g., uv * 3.0)
+// Input: vec3 uv (scale your UVs before passing, e.g., uv * 3.0)
 // Output: float elevation [0.0 to 1.0] (Sea level is roughly ~0.5)
-float worldMapNoise(vec2 p) {
-    // Domain warping: distort coordinates with fBm for swirling tectonic shapes
-    vec2 q = vec2(
-        fbm(p + vec2(0.0, 0.0)),
-        fbm(p + vec2(5.2, 1.3))
+float worldMapNoise(vec3 p) {
+    // 1. First domain warp layer across X, Y, and Z
+    vec3 q = vec3(
+        fbm(p + vec3(0.0, 0.0, 0.0)),
+        fbm(p + vec3(5.2, 1.3, 2.8)),
+        fbm(p + vec3(2.1, 7.4, 4.9))
     );
 
-    vec2 r = vec2(
-        fbm(p + 4.0 * q + vec2(1.7, 9.2)),
-        fbm(p + 4.0 * q + vec2(8.3, 2.8))
+    // 2. Second domain warp layer for swirling tectonic shapes
+    vec3 r = vec3(
+        fbm(p + 4.0 * q + vec3(1.7, 9.2, 3.4)),
+        fbm(p + 4.0 * q + vec3(8.3, 2.8, 6.1)),
+        fbm(p + 4.0 * q + vec3(4.5, 3.9, 8.7))
     );
 
+    // 3. Final height evaluation
     float height = fbm(p + 4.0 * r);
     
-    // Optional: Slightly flatten ocean floors and sharpen continents
+    // Flatten ocean floors and sharpen continents
     return smoothstep(0.15, 0.85, height);
+}
+
+vec3 hash33(vec3 p3) {
+    uvec3 q = floatBitsToUint(p3);
+    q = ((q >> 16u) ^ q.yzx) * 1111111111u;
+    q = ((q >> 16u) ^ q.yzx) * 1111111111u;
+    q = ((q >> 16u) ^ q.yzx) * 1111111111u;
+    return vec3(q) * (1.0 / float(0xffffffffu));
+}
+
+float hash31(vec3 p3) {
+    uvec3 q = floatBitsToUint(p3);
+    q = ((q >> 16u) ^ q.yzx) * 1111111111u;
+    q = ((q >> 16u) ^ q.yzx) * 1111111111u;
+    q = ((q >> 16u) ^ q.yzx) * 1111111111u;
+    return float(q.x) * (1.0 / float(0xffffffffu));
 }
 
 vec3 getSurfaceColor(vec3 hitPosition, vec3 surfaceNormal) {
@@ -425,6 +465,8 @@ vec3 getSurfaceColor(vec3 hitPosition, vec3 surfaceNormal) {
     vec3 colorCyan   = vec3(0.15, 0.85, 0.90);
     vec3 colorGold   = vec3(1.00, 0.80, 0.20);
     vec3 colorPurple = vec3(0.55, 0.25, 0.95);
+    vec3 colorBlue   = vec3(0.0, 0.615, 0.768);
+    vec3 colorGreen  = vec3(50.0/255.0, 65.0/255.0, 34.0/255.0);
 
     // ------------------------------------------------------------------------
     // PATTERN 1: SOLID PAINT (Constant Numbers)
@@ -460,8 +502,11 @@ vec3 getSurfaceColor(vec3 hitPosition, vec3 surfaceNormal) {
     // return mix(colorCoral, colorCyan, weight);
 
     // world ?
-    float weight = step(0.5, worldMapNoise(hitPosition.yz));
-    return mix(colorCoral, colorCyan, weight);
+    // float weight = worldMapNoise(surfaceNormal.yx);
+    // float weight = length(surfaceNormal.yz) / 2.0;
+    float weight = worldMapNoise(surfaceNormal.xyz * 10.0);
+    return mix(colorGreen, colorBlue, weight);
+    // return surfaceNormal;
 
 
     // ------------------------------------------------------------------------
