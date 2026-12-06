@@ -1,0 +1,17 @@
+{
+  "name": "3d",
+  "version": "1.0.0",
+  "description": "shuvsdhdsvi",
+  "license": "ISC",
+  "author": "wejfkgfeu",
+  "type": "module",
+  "main": "sdf_fullscreen_script.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "three": "^0.187.0",
+    "vite": "^8.4.1"
+  }
+}
