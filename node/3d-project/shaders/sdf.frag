@@ -242,16 +242,16 @@ float shapeMandelbulb(vec3 point) {
 
 float map(vec3 point) {
     // --- LEVEL 1: Simple Sphere ---
-    return shapeSphere(point, 0.8);
+    return shapeSphere(point, 1.8);
 
     // --- LEVEL 2: Rounded Box ---
-    // return shapeBox(point, vec3(0.6, 0.6, 0.6), 0.1);
+    // return shapeBox(point, vec3(0.6, 0.6, 0.6), 0.01);
 
     // --- LEVEL 3: Donut ---
     // return shapeDonut(point, 0.75, 0.25);
 
     // --- LEVEL 4: Capsule ---
-    // return shapeCapsule(point, 0.5, 0.35);
+    // return shapeCapsule(point, 0.2, 0.2);
 
     // --- LEVEL 5: Hollow Box with Liquid Orbiting Sphere ---
     // float outerBox = shapeBox(point, vec3(0.65, 0.65, 0.65), 0.08);
@@ -284,14 +284,165 @@ float map(vec3 point) {
 // COLOR PATTERN PLAYGROUND (Uncomment ONE pattern at a time!)
 // ============================================================================
 
+float hash2D(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+
+float noise2D(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    
+    // Cubic Hermite smoothstep curve
+    vec2 s = f * f * (3.0 - 2.0 * f);
+    
+    // Four corners of the grid cell
+    float a = hash2D(i);
+    float b = hash2D(i + vec2(1.0, 0.0));
+    float c = hash2D(i + vec2(0.0, 1.0));
+    float d = hash2D(i + vec2(1.0, 1.0));
+    
+    // Bilinear interpolation
+    return mix(mix(a, b, s.x), mix(c, d, s.x), s.y);
+}
+
+vec2 hashVoronoi(vec2 p) {
+    p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+    return fract(sin(p) * 43758.5453);
+}
+
+// Returns a scalar weight: 0.0 at the hard edge, 1.0 inside the cell
+// x: UV coordinates (scaled by desired grid size)
+// edgeThickness: width of the border line (e.g., 0.05)
+// smoothness: anti-aliasing falloff (e.g., 0.01 for crisp, 0.0 for pixel-aliased)
+float voronoi(vec2 x, float edgeThickness, float smoothness) {
+    vec2 n = floor(x);
+    vec2 f = fract(x);
+
+    // Pass 1: Find the closest cell center
+    vec2 mg, mr;
+    float md = 8.0;
+
+    for (int j = -1; j <= 1; j++) {
+        for (int i = -1; i <= 1; i++) {
+            vec2 g = vec2(float(i), float(j));
+            vec2 o = hashVoronoi(n + g);
+            // Optional: animate points with `o = 0.5 + 0.5 * sin(u_time + 6.2831 * o);`
+            
+            vec2 r = g + o - f;
+            float d = dot(r, r);
+
+            if (d < md) {
+                md = d;
+                mr = r;
+                mg = g;
+            }
+        }
+    }
+
+    // Pass 2: Compute exact perpendicular distance to the closest border
+    md = 8.0;
+    for (int j = -2; j <= 2; j++) {
+        for (int i = -2; i <= 2; i++) {
+            vec2 g = mg + vec2(float(i), float(j));
+            vec2 o = hashVoronoi(n + g);
+            // Must match any animation applied in Pass 1
+            
+            vec2 r = g + o - f;
+
+            // Skip the closest cell itself
+            if (dot(mr - r, mr - r) > 0.00001) {
+                // Project onto the bisector vector between the two cell centers
+                md = min(md, dot(0.5 * (mr + r), normalize(r - mr)));
+            }
+        }
+    }
+
+    // Convert border distance into a hard-edged scalar weight
+    return smoothstep(edgeThickness, edgeThickness + smoothness, md);
+}
+
+float hashWorld(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+// 2. Smooth 2D Value Noise
+float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    // Cubic Hermite curve for smooth interpolation
+    vec2 u = f * f * (3.0 - 2.0 * f);
+
+    float a = hashWorld(i);
+    float b = hashWorld(i + vec2(1.0, 0.0));
+    float c = hashWorld(i + vec2(0.0, 1.0));
+    float d = hashWorld(i + vec2(1.0, 1.0));
+
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+// 3. Fractional Brownian Motion (layers detail)
+float fbm(vec2 p) {
+    float value = 0.0;
+    float amplitude = 0.5;
+    
+    // Rotation matrix to prevent grid-aligned artifacts
+    mat2 rot = mat2(cos(0.5), sin(0.5), -sin(0.5), cos(0.5));
+    
+    for (int i = 0; i < 6; i++) {
+        value += amplitude * noise(p);
+        p = rot * p * 2.0 + vec2(100.0);
+        amplitude *= 0.5;
+    }
+    return value;
+}
+
+// 4. Main World Map Function
+// Input: vec2 uv (scale your UVs before passing, e.g., uv * 3.0)
+// Output: float elevation [0.0 to 1.0] (Sea level is roughly ~0.5)
+float worldMapNoise(vec2 p) {
+    // Domain warping: distort coordinates with fBm for swirling tectonic shapes
+    vec2 q = vec2(
+        fbm(p + vec2(0.0, 0.0)),
+        fbm(p + vec2(5.2, 1.3))
+    );
+
+    vec2 r = vec2(
+        fbm(p + 4.0 * q + vec2(1.7, 9.2)),
+        fbm(p + 4.0 * q + vec2(8.3, 2.8))
+    );
+
+    float height = fbm(p + 4.0 * r);
+    
+    // Optional: Slightly flatten ocean floors and sharpen continents
+    return smoothstep(0.15, 0.85, height);
+}
+
+vec3 hash33(vec3 p3) {
+    uvec3 q = floatBitsToUint(p3);
+    q = ((q >> 16u) ^ q.yzx) * 1111111111u;
+    q = ((q >> 16u) ^ q.yzx) * 1111111111u;
+    q = ((q >> 16u) ^ q.yzx) * 1111111111u;
+    return vec3(q) * (1.0 / float(0xffffffffu));
+}
+
+float hash31(vec3 p3) {
+    uvec3 q = floatBitsToUint(p3);
+    q = ((q >> 16u) ^ q.yzx) * 1111111111u;
+    q = ((q >> 16u) ^ q.yzx) * 1111111111u;
+    q = ((q >> 16u) ^ q.yzx) * 1111111111u;
+    return float(q.x) * (1.0 / float(0xffffffffu));
+}
+
 vec3 getSurfaceColor(vec3 hitPosition, vec3 surfaceNormal) {
     // Define a few easy-to-read paint colors (Red, Green, Blue from 0.0 to 1.0)
     vec3 colorCoral  = vec3(0.95, 0.35, 0.25);
     vec3 colorCyan   = vec3(0.15, 0.85, 0.90);
     vec3 colorGold   = vec3(1.00, 0.80, 0.20);
     vec3 colorPurple = vec3(0.55, 0.25, 0.95);
-    vec3 colorBlue = vec3(0.0,0.7,1.0);
-    return colorBlue;
+    vec3 colorBlue = vec3(0.0, 0.615, 0.768);
+    vec3 colorGreen = vec3(50.0/255.0, 65.0/255.0, 34.0/255.0);
 
     // ------------------------------------------------------------------------
     // PATTERN 1: SOLID PAINT (Constant Numbers)
@@ -317,6 +468,19 @@ vec3 getSurfaceColor(vec3 hitPosition, vec3 surfaceNormal) {
     // ------------------------------------------------------------------------
     // float wave = 0.5 + 0.5 * sin(hitPosition.y * 12.0 + iTime * 3.0);
     // return mix(colorCoral, colorCyan, wave);
+
+    // splotches
+    // float weight = step(0.5, noise2D(hitPosition.yz));
+    // return mix(colorCoral, colorCyan, weight);
+
+    // voronoi
+    // float weight = step(0.5, voronoi(hitPosition.yz, 0.03, 0.01));
+    // return mix(colorCoral, colorCyan, weight);
+
+    // world ?
+    // float weight = worldMapNoise(surfaceNormal.yz);
+    float weight = hash31(floor(surfaceNormal*50.0));
+    return mix(colorGreen, colorBlue, weight);
 
 
     // ------------------------------------------------------------------------
@@ -453,3 +617,6 @@ void main() {
 
 //     fragColor = vec4(color, 1.0);
 // }
+
+
+
