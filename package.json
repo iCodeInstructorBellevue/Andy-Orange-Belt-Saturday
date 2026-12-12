@@ -1,0 +1,29 @@
+{
+  "name": "test-andy-orange-belt-final",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/iCodeInstructorBellevue/Andy-Orange-Belt-Saturday#readme",
+  "bugs": {
+    "url": "https://github.com/iCodeInstructorBellevue/Andy-Orange-Belt-Saturday/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iCodeInstructorBellevue/Andy-Orange-Belt-Saturday.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./src/script.js"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.187.0",
+    "vite": "^8.4.2"
+  }
+}
