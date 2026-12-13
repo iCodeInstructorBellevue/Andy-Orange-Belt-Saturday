@@ -1,5 +1,33 @@
 <html>
     <head>
+
+<script>
+(function() {
+  const BASE = "/Andy-Orange-Belt-Saturday/";
+  function toRootUrl(url) {
+    if (typeof url !== 'string') return url;
+    // Leave external links, data/blob URLs, and already-rooted paths untouched
+    if (/^(https?:|data:|blob:|\/)/.test(url) || url.startsWith(BASE)) return url;
+    // Do not rewrite navigation to other .html pages
+    if (/\.html($|\?|#)/i.test(url)) return url;
+    return BASE + url.replace(/^\.\//, '');
+  }
+
+  // Intercept fetch() (used by shaders, JSON, etc.)
+  const origFetch = window.fetch;
+  window.fetch = function(input, init) {
+    if (typeof input === 'string') input = toRootUrl(input);
+    return origFetch.call(this, input, init);
+  };
+
+  // Intercept XMLHttpRequest (used internally by Three.js FileLoader, FBXLoader, TextureLoader, etc.)
+  const origOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+    if (typeof url === 'string') url = toRootUrl(url);
+    return origOpen.call(this, method, url, ...rest);
+  };
+})();
+</script>
         <title>Saturday orange belt</title>
         <style>body{margin:0}</style>
     </head>
