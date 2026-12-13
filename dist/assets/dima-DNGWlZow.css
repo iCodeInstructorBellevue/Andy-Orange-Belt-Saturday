@@ -1,0 +1,1 @@
+body{margin:0;padding:0}#robux{align-items:center;display:flex}#taskbar{background-color:gray;align-items:center;width:89vw;height:50px;display:flex}#taskbar>div:not(#logo){box-sizing:border-box;background-color:#adff2f;border:2px solid #0000;height:100%;margin-left:20px;margin-right:5px}#taskbar>div:hover>p{color:#fff}

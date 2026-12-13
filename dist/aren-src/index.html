@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<script>
+(function() {
+  const BASE = "/Andy-Orange-Belt-Saturday/";
+  const CURRENT_DIR = new URL('.', window.location.href).href;
+
+  function toRootUrl(url) {
+    if (typeof url !== 'string') return url;
+    // If Three.js already converted a relative path into a full URL inside the current subfolder, strip the subfolder
+    if (url.startsWith(CURRENT_DIR)) {
+      url = url.slice(CURRENT_DIR.length);
+    }
+    if (/^(https?:|data:|blob:|\/)/.test(url) || url.startsWith(BASE)) return url;
+    if (/\.html($|\?|#)/i.test(url)) return url;
+    return BASE + url.replace(/^\.\//, '');
+  }
+
+  // 1. Intercept fetch() for BOTH string URLs and Request objects (used by Three.js r187+ FileLoader / FBXLoader)
+  const origFetch = window.fetch;
+  window.fetch = function(input, init) {
+    if (typeof input === 'string') {
+      input = toRootUrl(input);
+    } else if (input instanceof URL) {
+      input = toRootUrl(input.href);
+    } else if (input instanceof Request) {
+      const fixedUrl = toRootUrl(input.url);
+      if (fixedUrl !== input.url) {
+        input = new Request(fixedUrl, input);
+      }
+    }
+    return origFetch.call(this, input, init);
+  };
+
+  // 2. Intercept XMLHttpRequest
+  const origOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+    if (typeof url === 'string') url = toRootUrl(url);
+    return origOpen.call(this, method, url, ...rest);
+  };
+
+  // 3. Intercept <img> src (used by Three.js TextureLoader / ImageLoader)
+  const origImgSrc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    set(url) {
+      origImgSrc.set.call(this, toRootUrl(url));
+    },
+    get() {
+      return origImgSrc.get.call(this);
+    }
+  });
+})();
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced CSS portfoilo</title>
+  <link rel="stylesheet" crossorigin href="/Andy-Orange-Belt-Saturday/assets/index-CyeT6Q0n.css">
+</head>
+<body>
+    <div class="cotainer">
+        <h1>CSS portfolio</h1>
+        <p class="meta">A collection of small projets showcasing CSS and simpel JS. Click a projets to open it.</p>
+        <div class="grid">
+            <a href="/3d/index.html" class="card">
+                                <div class="thumb">
+                    <img src="/Andy-Orange-Belt-Saturday/assets/whatever-BG2otTQt.png" alt="Rock, Paper, Scissors">
+                </div>
+                <strong>3d</strong>
+                <div class="meta">A simple interactive game.</div>
+            </a>
+            <a href="/rock_paper_scissors/index.html" class="card">
+                <div class="thumb">
+                    <img src="/Andy-Orange-Belt-Saturday/assets/Rock%20Paper%20Scissors-C5vrn9OX.png" alt="Rock, Paper, Scissors">
+                </div>
+                <strong>Rock Paper Scissors</strong>
+                <div class="meta">A simple interactive game.</div>
+            </a>
+            <a href="/rock_paper_scissors/solarsystem/index.html" class="card">
+                <div class="thumb">
+                    <img src="/Andy-Orange-Belt-Saturday/assets/images-DUhPpn2S.png" alt="solarsystem">
+                </div>
+                <strong>Solersystem</strong>
+                <div class="meta">a simple learning website</div>
+            </a>
+            <a href="/whiteboard/index.html" class="card">
+                <div class="thumb">
+                    <img src="/Andy-Orange-Belt-Saturday/assets/hi-DbnsMIbu.png" alt="whiteboard">
+                </div>
+                <strong>whiteboard</strong>
+                <div class="meta">A coloring board.</div>
+            </a>
+            <a href="./shop/index.html" class="card">
+                <div class="thumb">
+                    <img src="/Andy-Orange-Belt-Saturday/assets/idk-Bp45XNjW.png" alt="Advanced CSS portfoilo">
+                </div>
+                <strong>shop</strong>
+                <div class="meta">a fun game to play when bored.</div>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

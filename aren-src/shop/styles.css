@@ -1,0 +1,226 @@
+* {
+   margin: 0;
+   padding: 0;
+   /* box-sizing: border-box; */
+}
+:root {
+   --bg: #222;
+   --clr: #fff;
+}
+body {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 100vw;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-family: arial, sans-serif;
+}
+
+#gameContainer {
+    position: relative;
+    top:-100vh;
+    width: 400px;
+    height: 600px;
+    background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 50%, #FFF 100%);
+    border: 3px solid #333;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+#player{
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background: #4CAF50;
+    border-radius: 50% 50% 40% 40%;
+    border: 2px solid #2E7D32;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.eyes {
+    width: 8px;
+    height: 8px;
+    background: white;
+    border-radius: 100%;
+}
+
+.platform {
+    position: absolute;
+    width: 70px;
+    height: 15px;
+    background: linear-gradient(to bottom, #ff0000, #580000);
+    border-radius: 5px;
+    border: 1px solid #654321;
+}
+
+.breacking-platform.breaking {
+    background-color: red;
+    opacity: 0.5;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    transform: scale(0.8);
+    animation: crackPlatform 0.3s forwards;
+}
+
+.background-layer { 
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-radial-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.1),
+        rgba(255, 255, 255, 0.1) 20px,
+        transparent 20px,
+        transparent 40px
+    );
+    pointer-events: none;
+}
+
+.speed-platform {
+    background-color: rgb(255, 0, 0);
+    border: 2px solid rgb(80, 0, 0);
+}
+
+.bouncy-platform {
+    background-color: rgb(68, 0, 0);
+    border: 2px solid rgb(255, 0, 0);
+}
+
+@keyframes crackPlatform {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.95) rotate(2deg); opacity: 0.7;  }
+    100% { transform: scale(0.9)  rotate(-2deg); opacity: 0; }
+}
+
+#finalScore {
+    position: absolute;
+    top: -100vh;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    /* place-items: center; */
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: rgb(0 0 0 / 100%);
+}
+
+#finalScore > p {
+    font-size:  100px;
+    color: white;
+}
+
+#respawn {
+    background-color: #ff0000;
+    /* width: 50px; */
+}
+
+
+ul {
+   position: relative;
+   display: flex;
+   gap: 50px;
+}
+ul li {
+   position: relative;
+   list-style: none;
+   width: 80px;
+   height: 80px;
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   cursor: pointer;
+   transition: 0.5s;
+}
+ul li::before {
+   content: '';
+   position: absolute;
+   inset: 30px;
+   box-shadow: 0 0 0 10px var(--clr),
+               0 0 0 20px var(--bg),
+               0 0 0 22px var(--clr);
+   transition: 0.5s;
+}
+ul li:hover::before {
+   inset: 15px;
+}
+ul li::after {
+   content: '';
+   position: absolute;
+   inset: 0;
+   background: var(--bg);
+   transform: rotate(45deg);
+   transition: 0.5s;
+}
+ul li:hover::after {
+   inset: 0px;
+   transform: rotate(0deg);
+}
+ul li a {
+   position: relative;
+   text-decoration: none;
+   z-index: 10;
+   display: flex;
+   justify-content: center;
+   align-items: center;
+}
+ul li a i {
+   font-size: 2em;
+   transition: 0.5s;
+   color: var(--clr);
+   opacity: 1;
+}
+ul li:hover a i {
+   color: var(--clr);
+   transform: translateY(-40%);
+}
+ul li a span {
+   position: absolute;
+   font-family: sans-serif;
+   color: var(--clr);
+   opacity: 0;
+   transition: 0.5s;
+   transform: scale(0) translateY(200%);
+}
+ul li:hover a span {
+   opacity: 1;
+   transform: scale(1) translateY(100%);
+}
+ul li:hover a i,
+ul li a span {
+   filter: drop-shadow(0 0 20px var(--clr)) drop-shadow(0 0 40px var(--clr)) drop-shadow(0 0 60px var(--clr));
+}
+
+#main-menu {
+    position: absolute;
+    top: 40vh;
+}
+
+.home-btn:hover {
+    background: rgba(225, 255, 255, 0.12)
+}
+
+.home-btn{
+    position:fixed;
+    left:2vmin;
+    top:2vmin;
+    background:rgba(255,255,255,0.08);
+    color:#f0f0f0;
+    padding:1vmin 1.5vmin;
+    border-radius:8px;
+    text-decoration:none;
+    font-weight:600;
+    z-index:9999;
+    border:1px solid rgba(255,255,255,0.06);
+}

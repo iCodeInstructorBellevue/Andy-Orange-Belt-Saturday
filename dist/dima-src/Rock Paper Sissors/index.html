@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+
+<script>
+(function() {
+  const BASE = "/Andy-Orange-Belt-Saturday/";
+  const CURRENT_DIR = new URL('.', window.location.href).href;
+
+  function toRootUrl(url) {
+    if (typeof url !== 'string') return url;
+    // If Three.js already converted a relative path into a full URL inside the current subfolder, strip the subfolder
+    if (url.startsWith(CURRENT_DIR)) {
+      url = url.slice(CURRENT_DIR.length);
+    }
+    if (/^(https?:|data:|blob:|\/)/.test(url) || url.startsWith(BASE)) return url;
+    if (/\.html($|\?|#)/i.test(url)) return url;
+    return BASE + url.replace(/^\.\//, '');
+  }
+
+  // 1. Intercept fetch() for BOTH string URLs and Request objects (used by Three.js r187+ FileLoader / FBXLoader)
+  const origFetch = window.fetch;
+  window.fetch = function(input, init) {
+    if (typeof input === 'string') {
+      input = toRootUrl(input);
+    } else if (input instanceof URL) {
+      input = toRootUrl(input.href);
+    } else if (input instanceof Request) {
+      const fixedUrl = toRootUrl(input.url);
+      if (fixedUrl !== input.url) {
+        input = new Request(fixedUrl, input);
+      }
+    }
+    return origFetch.call(this, input, init);
+  };
+
+  // 2. Intercept XMLHttpRequest
+  const origOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+    if (typeof url === 'string') url = toRootUrl(url);
+    return origOpen.call(this, method, url, ...rest);
+  };
+
+  // 3. Intercept <img> src (used by Three.js TextureLoader / ImageLoader)
+  const origImgSrc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    set(url) {
+      origImgSrc.set.call(this, toRootUrl(url));
+    },
+    get() {
+      return origImgSrc.get.call(this);
+    }
+  });
+})();
+</script>
+        <title>Rock paper Scissors</title>
+        <script src="script.js" defer></script>
+        <link rel="icon" type="image/x-icon" href="/Andy-Orange-Belt-Saturday/assets/logo-DS64ixze.ico">
+      <link rel="stylesheet" crossorigin href="/Andy-Orange-Belt-Saturday/assets/index-CCoQ-d53.css">
+    </head>
+    
+    <body>
+        <a class="home-btn" href="../hub/index.html" title="hub">Hub</a>
+        <div class="game-container">
+            <header>
+                <h1>Rock, Paper, Scissors</h1>
+            </header>
+            <div class="scoreboard">
+                <h2>Scoreboard</h2>
+                <div class="score">
+                    <p>Player: <span id="player-score">0</span></p>
+                    <p>Bot: <span id="bot-score">0</span></p>
+                </div>
+            </div>
+            <div class="match">
+                <div class="hand" id="player-hand">
+                    <img src="/Andy-Orange-Belt-Saturday/assets/hand--7uVhDSz.png" alt="Player's Hand">
+                </div>
+                <div class="hand" id="bot-hand">
+                    <img src="/Andy-Orange-Belt-Saturday/assets/hand--7uVhDSz.png" alt="Bot's hand">
+                </div>
+            </div>
+
+            <div class="result">
+                <p>Choose your weapon</p>
+            </div>
+
+            <div class="options">
+                <button class="choice-btn" data-choice="rock">Rock</button>
+                <button class="choice-btn" data-choice="paper">Paper</button>
+                <button class="choice=btn" data-choice="scissors">Scissors</button>
+            </div>
+        </div>
+
+    </body>
+</html>

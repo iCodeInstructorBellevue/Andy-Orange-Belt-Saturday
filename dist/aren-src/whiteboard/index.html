@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<script>
+(function() {
+  const BASE = "/Andy-Orange-Belt-Saturday/";
+  const CURRENT_DIR = new URL('.', window.location.href).href;
+
+  function toRootUrl(url) {
+    if (typeof url !== 'string') return url;
+    // If Three.js already converted a relative path into a full URL inside the current subfolder, strip the subfolder
+    if (url.startsWith(CURRENT_DIR)) {
+      url = url.slice(CURRENT_DIR.length);
+    }
+    if (/^(https?:|data:|blob:|\/)/.test(url) || url.startsWith(BASE)) return url;
+    if (/\.html($|\?|#)/i.test(url)) return url;
+    return BASE + url.replace(/^\.\//, '');
+  }
+
+  // 1. Intercept fetch() for BOTH string URLs and Request objects (used by Three.js r187+ FileLoader / FBXLoader)
+  const origFetch = window.fetch;
+  window.fetch = function(input, init) {
+    if (typeof input === 'string') {
+      input = toRootUrl(input);
+    } else if (input instanceof URL) {
+      input = toRootUrl(input.href);
+    } else if (input instanceof Request) {
+      const fixedUrl = toRootUrl(input.url);
+      if (fixedUrl !== input.url) {
+        input = new Request(fixedUrl, input);
+      }
+    }
+    return origFetch.call(this, input, init);
+  };
+
+  // 2. Intercept XMLHttpRequest
+  const origOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+    if (typeof url === 'string') url = toRootUrl(url);
+    return origOpen.call(this, method, url, ...rest);
+  };
+
+  // 3. Intercept <img> src (used by Three.js TextureLoader / ImageLoader)
+  const origImgSrc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    set(url) {
+      origImgSrc.set.call(this, toRootUrl(url));
+    },
+    get() {
+      return origImgSrc.get.call(this);
+    }
+  });
+})();
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whiteboard</title>
+  <link rel="stylesheet" crossorigin href="/Andy-Orange-Belt-Saturday/assets/index-BSsght93.css">
+</head>
+<body>
+    <a class="Home-btn" href="../index.html" title="Home">Home</a>
+    <div class="app-container">
+        <h1>CSS whitebord</h1>
+        <div class="toolbar">
+            <div class="color-palette">
+                <div class="color-swatch active" style="background-color: #000000;" data-color="#000000"></div>
+                <div class="color-swatch" style="background-color: #e74c3c;" data-color="#e74c3c"></div>
+                <div class="color-swatch" style="background-color: #3498db;" data-color="#3498db"></div>
+                <div class="color-swatch" style="background-color: #2ecc71;" data-color="2ecc71"></div>
+                <div class="color-swatch" style="background-color: #f1c40f;" data-color="#f1c40f"></div>
+            </div>
+            <div class="tools">
+                <label for="brush-size">Brush Size:</label>
+                <input type="range" id="brush-size" min="2" max="70" value="5" title="Brush Size">
+                <button id="clear-btn">Clear Canvas</button>
+            </div>
+        </div>
+        <canvas id="whiteboard"></canvas>
+    </div>
+    <script src="./script.js"></script>
+</body>
+</html>

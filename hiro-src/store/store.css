@@ -1,0 +1,64 @@
+.ball{
+    width: 250px;
+    height: 250px;
+    border: 1px solid black;
+    background-color: white;
+}
+.soccerball{
+    width: 250px;
+    height: 250px;
+}
+.baseball{
+    width: 250px;
+    height: 250px;
+}
+#basketball{
+    width: 250px;
+    height: 250px;
+
+}
+.soccerball{
+    width: 250px;
+    height: 250px;
+}
+.tennisball{
+    width: 250px;
+    height: 250px;
+}
+.basketball{
+    width: 250px;
+    height: 250px;
+}
+.football{
+    width: 500px;
+    height:250px;
+}
+.tennisball{
+    width:250px;
+    height:250px;
+}
+.poolball{
+    width:250px;
+    height:250px;
+}
+.poolball{
+    width:250px;
+    height:250px;
+}
+.football{
+    width:250px;
+    height:250px;
+}
+.baseball{
+    width:250px;
+    height:250px;
+}
+body {
+    margin: 0;
+    background-color: aqua;
+    border: 10px solid;
+}
+#money-box {
+    border: 5px solid black;
+    width: 150px;
+}

@@ -1,0 +1,106 @@
+<html>
+    <head>
+
+<script>
+(function() {
+  const BASE = "/Andy-Orange-Belt-Saturday/";
+  const CURRENT_DIR = new URL('.', window.location.href).href;
+
+  function toRootUrl(url) {
+    if (typeof url !== 'string') return url;
+    // If Three.js already converted a relative path into a full URL inside the current subfolder, strip the subfolder
+    if (url.startsWith(CURRENT_DIR)) {
+      url = url.slice(CURRENT_DIR.length);
+    }
+    if (/^(https?:|data:|blob:|\/)/.test(url) || url.startsWith(BASE)) return url;
+    if (/\.html($|\?|#)/i.test(url)) return url;
+    return BASE + url.replace(/^\.\//, '');
+  }
+
+  // 1. Intercept fetch() for BOTH string URLs and Request objects (used by Three.js r187+ FileLoader / FBXLoader)
+  const origFetch = window.fetch;
+  window.fetch = function(input, init) {
+    if (typeof input === 'string') {
+      input = toRootUrl(input);
+    } else if (input instanceof URL) {
+      input = toRootUrl(input.href);
+    } else if (input instanceof Request) {
+      const fixedUrl = toRootUrl(input.url);
+      if (fixedUrl !== input.url) {
+        input = new Request(fixedUrl, input);
+      }
+    }
+    return origFetch.call(this, input, init);
+  };
+
+  // 2. Intercept XMLHttpRequest
+  const origOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+    if (typeof url === 'string') url = toRootUrl(url);
+    return origOpen.call(this, method, url, ...rest);
+  };
+
+  // 3. Intercept <img> src (used by Three.js TextureLoader / ImageLoader)
+  const origImgSrc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    set(url) {
+      origImgSrc.set.call(this, toRootUrl(url));
+    },
+    get() {
+      return origImgSrc.get.call(this);
+    }
+  });
+})();
+</script>
+        <title>illegal store</title>
+         <link rel="icon" type="image/x-icon" href="/Andy-Orange-Belt-Saturday/assets/WebsiteLogo-CjOvloCM.ico">
+      <script type="module" crossorigin src="/Andy-Orange-Belt-Saturday/assets/dima-src/HTML Files/store-Uhe_yGtX.js"></script>
+      <link rel="modulepreload" crossorigin href="/Andy-Orange-Belt-Saturday/assets/modulepreload-polyfill-P2Xu9kJm.js">
+      <link rel="stylesheet" crossorigin href="/Andy-Orange-Belt-Saturday/assets/store-D59Qfum1.css">
+      <link rel="stylesheet" crossorigin href="/Andy-Orange-Belt-Saturday/assets/dima-DNGWlZow.css">
+    </head>
+    <body>
+         <script defer src="../Other/countdown.js"></script>
+         <script defer src="../Other/searchbar.js"></script>
+       <div id="taskbar">
+        <div onclick="document.location='Dima_do_not_hack_me.html'"><p>Page 1</p></div>
+        <div onclick="document.location='button.html'"><p>Page 2</p></div>
+        <input type="text"
+            placeholder="Search the Illegal Store"
+            id="searchbar"
+            oninput="onType()"
+        >
+        
+        <div id="time"></div>
+        <div>
+        <div id="demo"></div>
+        <div id="day"></div>
+        <div id="hour"></div>
+        <div id="minute"></div>
+        <div id="second"></div>
+        </div>
+        <div id="logo">
+        <img src="/Andy-Orange-Belt-Saturday/assets/WebsiteLogo-CjOvloCM.ico">
+        </div>
+       </div>
+       </div>
+       <div id="side-mover">
+        <div id="Cart">
+         <h1>Cart</h1>
+         <button>Checkout</button>
+
+         <div id="cart-items" style="overflow-y: scroll; max-height: 900px">
+         </div>
+        </div>
+       </div>
+       <div id="results"></div>
+       <div id="Recommended">
+        <p>Recommended</p>
+       </div>
+       
+       <div id="Store_Grid">
+       </div>
+       <div id="ad">
+        <a class="home-btn" href="./click.html" title="Recommended sites">FREE ROBUX</a>
+       </div>
+    </html>

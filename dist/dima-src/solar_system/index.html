@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+
+<script>
+(function() {
+  const BASE = "/Andy-Orange-Belt-Saturday/";
+  const CURRENT_DIR = new URL('.', window.location.href).href;
+
+  function toRootUrl(url) {
+    if (typeof url !== 'string') return url;
+    // If Three.js already converted a relative path into a full URL inside the current subfolder, strip the subfolder
+    if (url.startsWith(CURRENT_DIR)) {
+      url = url.slice(CURRENT_DIR.length);
+    }
+    if (/^(https?:|data:|blob:|\/)/.test(url) || url.startsWith(BASE)) return url;
+    if (/\.html($|\?|#)/i.test(url)) return url;
+    return BASE + url.replace(/^\.\//, '');
+  }
+
+  // 1. Intercept fetch() for BOTH string URLs and Request objects (used by Three.js r187+ FileLoader / FBXLoader)
+  const origFetch = window.fetch;
+  window.fetch = function(input, init) {
+    if (typeof input === 'string') {
+      input = toRootUrl(input);
+    } else if (input instanceof URL) {
+      input = toRootUrl(input.href);
+    } else if (input instanceof Request) {
+      const fixedUrl = toRootUrl(input.url);
+      if (fixedUrl !== input.url) {
+        input = new Request(fixedUrl, input);
+      }
+    }
+    return origFetch.call(this, input, init);
+  };
+
+  // 2. Intercept XMLHttpRequest
+  const origOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+    if (typeof url === 'string') url = toRootUrl(url);
+    return origOpen.call(this, method, url, ...rest);
+  };
+
+  // 3. Intercept <img> src (used by Three.js TextureLoader / ImageLoader)
+  const origImgSrc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    set(url) {
+      origImgSrc.set.call(this, toRootUrl(url));
+    },
+    get() {
+      return origImgSrc.get.call(this);
+    }
+  });
+})();
+</script>
+        <meta charset="UTF-8">
+        <title>Animated Solar System</title>
+        <script src="./script.js" defer></script>
+      <link rel="stylesheet" crossorigin href="/Andy-Orange-Belt-Saturday/assets/index-DKegaTSi.css">
+    </head>
+    <body>
+        <a class="home-btn" href="../hub/index.html" title="Hub">Hub</a>
+        <div class="star-bg">
+            <div class="shooting-star"></div>
+            <div class="shooting-star"></div>
+            <div class="shooting-star"></div>
+        </div>
+
+        <h1>The Solar System</h1>
+
+        <div class="solar-system">
+            <div class="sun"></div>
+            <div class="orbit" id="mercury-orbit">
+                <div class="planet" id="mercury" data-planet="mercury"></div>
+            </div>
+
+            <div class="orbit" id="venus-orbit">
+                <div class="planet" id="venus" data-planet="venus"></div>
+            </div>
+
+            <div class="orbit" id="earth-orbit">
+                <div class="planet" id="earth" data-planet="earth">
+                    <div class="moon"></div>
+                </div>
+            </div>
+
+            <div class="orbit" id="mars-orbit">
+                <div class="planet" id="mars" data-planet="mars"></div>
+            </div>
+
+            <div class="orbit" id="jupiter-orbit">
+                <div class="planet" id="jupiter" data-planet="jupiter"></div>
+            </div>
+
+            <div class="orbit" id="saturn-orbit">
+                <div class="planet" id="saturn" data-planet="saturn">
+                    <div class="ring"></div>
+                </div>
+            </div>
+
+            <div class="orbit" id="uranus-orbit">
+                <div class="planet" id="uranus" data-planet="uranus"></div>
+            </div>
+
+            <div class="orbit" id="neptune-orbit">
+                <div class="planet" id="neptune" data-planet="neptune"></div>
+            </div>
+        </div>
+
+        <div id="info-box" class="hidden">
+            <h2 id="info-title"></h2>
+            <p id="info-fact"></p>
+        </div>
+    </body>
+</html>

@@ -1,0 +1,1 @@
+#time,#day,#hour,#minute,#second{font-size:50px;font-weight:300px;background:linear-gradient(90deg,red,orange,#ff0,#0f0,green,#0ff,#00bfff,#00f,indigo,purple,#f0f,#ffb6c1);-webkit-text-fill-color:transparent;color:#fff;-webkit-background-clip:text;font-family:Consolas;animation:1.5s linear infinite rainbow}@keyframes rainbow{to{filter:hue-rotate(360deg)}}

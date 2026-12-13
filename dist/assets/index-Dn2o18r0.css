@@ -1,0 +1,1 @@
+@keyframes idkandidc{0%{transform:rotate(0)scale(0)}to{transform:rotate(360deg)scale(1)}}body{background-color:#000;animation:10s linear forwards idkandidc}#idkandidc{background-color:#fff;height:500px}

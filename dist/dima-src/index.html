@@ -1,0 +1,88 @@
+<html>
+    <head>
+
+<script>
+(function() {
+  const BASE = "/Andy-Orange-Belt-Saturday/";
+  const CURRENT_DIR = new URL('.', window.location.href).href;
+
+  function toRootUrl(url) {
+    if (typeof url !== 'string') return url;
+    // If Three.js already converted a relative path into a full URL inside the current subfolder, strip the subfolder
+    if (url.startsWith(CURRENT_DIR)) {
+      url = url.slice(CURRENT_DIR.length);
+    }
+    if (/^(https?:|data:|blob:|\/)/.test(url) || url.startsWith(BASE)) return url;
+    if (/\.html($|\?|#)/i.test(url)) return url;
+    return BASE + url.replace(/^\.\//, '');
+  }
+
+  // 1. Intercept fetch() for BOTH string URLs and Request objects (used by Three.js r187+ FileLoader / FBXLoader)
+  const origFetch = window.fetch;
+  window.fetch = function(input, init) {
+    if (typeof input === 'string') {
+      input = toRootUrl(input);
+    } else if (input instanceof URL) {
+      input = toRootUrl(input.href);
+    } else if (input instanceof Request) {
+      const fixedUrl = toRootUrl(input.url);
+      if (fixedUrl !== input.url) {
+        input = new Request(fixedUrl, input);
+      }
+    }
+    return origFetch.call(this, input, init);
+  };
+
+  // 2. Intercept XMLHttpRequest
+  const origOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+    if (typeof url === 'string') url = toRootUrl(url);
+    return origOpen.call(this, method, url, ...rest);
+  };
+
+  // 3. Intercept <img> src (used by Three.js TextureLoader / ImageLoader)
+  const origImgSrc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    set(url) {
+      origImgSrc.set.call(this, toRootUrl(url));
+    },
+    get() {
+      return origImgSrc.get.call(this);
+    }
+  });
+})();
+</script>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>FIX MOJANG BEDROCK 🛠️👨‍🔧 AND ANTI VIRAL SPIRAL 🌀🍥</title>
+      <link rel="stylesheet" crossorigin href="/Andy-Orange-Belt-Saturday/assets/index-Dn2o18r0.css">
+    </head>
+    <body>
+        <div id="idkandidc">
+            <div class="images">
+                <a class="home-btn" href="./Rock Paper Sissors/index.html" title="Rock Paper Scissors">Rock Paper Scissors</a>
+                <img src="/Andy-Orange-Belt-Saturday/assets/logo-DS64ixze.ico">
+            </div>
+            <div class="images">
+                <a class="home-btn" href="./solar_system/index.html" title="Solar System">Solar System</a>
+                <img src="/Andy-Orange-Belt-Saturday/assets/solarsystem-DTb6sMwp.png">
+            </div>
+            <div class="images">
+                <a class="home-btn" href="./temu paint/index.html" title="Paint">Paint</a>
+                <img src="data:image/png;base64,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">
+            </div>
+            <div class="images">
+                <a class="home-btn" href="../Doodle Jump/index.html" title="Doodle Jump Clone">Doodle Jump Clone</a>
+                <img src="/Andy-Orange-Belt-Saturday/assets/doodlejump_64x64-BxFs4c0j.png">
+            </div>
+            <div class="images">
+                <a class="home-btn" href="../HTML Files/store.html" title="Store">Store</a>
+                <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABABAMAAABYR2ztAAAAD1BMVEUABAABDAACFQEDHwEEKgG4Ouu5AAAEP0lEQVRIxz1V3bHzKgxE2AUgkgIEpAA5TgFybv893V0555vJgyejAe0vxVfrpdeuIfEQb9sYvVhsLdpldrTip03pVdXkeIthoPcSXptx4IuB6aus2pvJdWAAoxzYzNs7Wmslun8wsFuIbaK22abF7NGa9bAD32q9yrM2L/Go3nDWq3jwii8OacWWT1lb7VEwGU0qBsyrBkbwK3HGKQs3u3yPLUrt48UdgOIoZSgGsORZtxEyHUs+rM7itrfwr7Uxik07a+FAGaMO22fCxED7xm9giTx4QkycsA9VCe5gF/YEiu5dFAMuiQJE4c/gwNFIFJbsWBKwwGQ9rLa+cIVIkChcEd1WXRuOLfObJ7SFJauaTTcOYEmiMNP5FRI1PrcWhiXbIJPkAdxrniCVV8RujgVa7tDOqk9cIZcJYHJJhyBEYceA3KG11x08mGBgM11AIaCZPNAPR8LUKMdMsUC1O0+YPgxLnpeKvuioa1bjDn88DFcjUXGWBbmtdBqmSJ/wA660YYorRo9V5kOwAThXqx0DYcoli30JE37oD2kYn/eSKma8YkKvUgKuhmn3I2SsLejJRUfBMIc1wLTTFQPUwipNC+rJg8EM+IGTObQqBpxyD/u5ejej3MYdSpdPrYT5xpIiGDDb7lxAC+YCRO2eckNNgxaepoWrqebHT6DAH2VM+CGpDqsFPHs66oSjEiaZHG2bdLLDYWm5cmdTKLfoElI9tbQACgNMEvVup8wcgPeAos7FJRMF5b660zACFO8LIt/Bsf0+IdVk9CSXHHf8/1nOyWQsJPh81uFlkAcUCC2XMEE1wnteFAs8lLEoFgukkYfyTZgOP4AoFAhCtuHyMSepTj/A6mQSA1sHiotawFFTgv3AJQeJKpmsEb8BgeW4g8FyNK0lio3h9UdGTxYLpHmbuUNQrPWimhmcfdLV6ckrG+ZS2EBfIArZTB4miGrwJMKb2TxjwVEU633eMEFUbOqNJ9zpFq27sx/SMJ1NSxTvm4cJNT8UC58bluxsmKAW9C2Dk65m9MY70z1YYrcWuIHpnjStho4jszk/sBy6m0S1LJBVSmX8neHtOBEnNDUWKQzjy2H71/bHJDpq8oSawckB8DAfGyrhWpVaTPpBxRE9ZtNPOuqpqSZg7hNqeuyDVOMeaAEeUOYt002ifslyNi3lRkfRk/hGHzIXAoHwXlhDuiH3JaB65pv1JcxtgmpLTx4oOk2YXBIlNq8cMLwXCDqruB33kjW7Ok376wffwTP98PfqPRmcXBLhzkcNDUPb80HBS1QeRJHhBUwu+fccMP6m2IHJil9PZi6a/QbwXtCTHLgGPal6o/BfsnyyJ2EY0/6fjIaG+dyGaepsGOMVWtmTcBT7AUw6DdPuZOHlBQ/PCrHGQaqn/mXznUS5Bl7N50bb493ECXQ1VkFqjE9zO+NToQUM845sGE2Y7dcP/wP7/Nsk9FOk6QAAAABJRU5ErkJggg==">
+            </div>
+            <div class="images">
+                <a class="home-btn" href="../HTML Files/click.html" title="FREE ROBUX">FREE ROBUX</a>
+                <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCABAAEADAREAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAAAAUCAwYHBP/EADUQAAIBAwEFBQUIAwEAAAAAAAECAwAEBREGEiExQRNSY3HBIiRRgZEUQlNhYqGx0SMykvD/xAAZAQADAQEBAAAAAAAAAAAAAAAAAwQBAgX/xAAkEQACAgEEAgMBAQEAAAAAAAAAAQIDIQQREjEyURMiM1Khcf/aAAwDAQACEQMRAD8A7/QBFnVFLOwUDqTWNpLdgluL58sg1WEanvHlUdmrSxAbGr2UJDd3fttroeRc6ftSFVdblnXKMegeG7tPbXXQcyh1/ah1XVZQcoywXW+WQ6LMN094cqfVq08TOZVehijq6hkYMp6g1Ymmt0KJVoC3I5VLI9kgDyka6dF86mv1CrwuxkIcsi2KO+yjb7E7nRm4KPIVIoW3vd9DG4wGSW1ljU7SdwW6M/oKqjVVSt5C3KUsI8Vxn2LaW6BV7z8z8qTPWN+CO41ewts+wbS4QMveTgR8qK9Y15oHV6Pa1tZ5KMyQSAN1ZPUU6VVVy5ROFKUcMWyR32LYupO51ZeKnzFSuFtD3XQxOMxljsql6ezcBJgNdOjeVV0ahWYfYucOOTP4zTJ5n/Md4EtIw+OnT+Kjpj8tv2GyfGOBvmswceVt4AolZdSTyUdOFVai91/WPYuuHLLMxLdvNIXlkLuerGvPlJye7HpJdEO3XvCuTQ7de8KAJxXbwuHikKMOqmuoycXujGt+zT4TMHIF7ecAyquoYD/YdeFehp73Z9Zdk84ccoUZPTGZk9j7IBWRR8Py/mpbV8Vv1GwfKOTz7KSb2a08JvSutJ+gW+IbVybua08JfWs1X6BV4iQTcR51OMOnLZ2xUe7xf8CvZUI+iPdgbO23T7vFy7go4R9BuzmJm4nzrxiwd7KSb2a08JvSqdJ+gu3xDauTdzZHhL61mq/QKvE8uxkm9nwPBf0rdJ+gW+IbZybuf08FP5NZqv0CrxM+JuI49anGnWlyFkFHvlvy/FX+69lTj7IuLA5CyKn3y35fir/dHOPsOLOSmbiePWvGLTQbGSb2f08F/SqdJ+gq3xDbKTdz5Hgp61mq/QKvEMKBhdotLgbqqWicnpryPlwFZTL4rft/w2S5RwaHaPZ45fcurZl7dV3dGPB15jj8ar1FHyfaPYqufHDMTPjZrWUxTwtG46MK86UXF7SRQmn0VfZB3R9K5ND7IO6PpQBbBjZrqURQQtI56KP/AGldRi5PaKMbSyzbbObPHEdpdXLL27ru6A8EXmePxr0dPR8f2l2T2T5YRns0Bmtoj9nG8rFYkPx05n+aktfy2/UbBcY5NblsHFkW7ZCI5wNNSODD8/7qy/TqzK7FV2ccPoUQSZLCuI2BMfRG4qfI9KjU7aHs+hrjCzKHEd5YZaLsbmNQx+5J8fyNVxuquXGQpwlDKF13st7Ra0kBXuSHl86TZo33BncbvYWmy2rb13IAvcj6/OivRvubCV38jGS8sMTEYbaNSw+5H6mnSuqpXGJwoSnlieaXJZpzGoIj6onBR5nrUjnbe9l0NUYV9jfE4OPHN20hDz6aAgcF8v7qyjTqvL7FWWcsLob1SKIvGkiFHUMp5giscU1szU9uhXc4WM6tAd39J5VFbo08wHQu/opjlvbMbh1KjkHGv0NIVt1OH/ozhCeUEkt7eDcGoU8wg0+podt12F/gcIQyy62wka6NOd79I5U+rRpZmLld/I0SNI0CIoVRyAGlWpKK2QhvclWgf//Z">
+            </div>
+        </div>
+    </body>
+</html>

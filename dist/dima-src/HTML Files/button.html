@@ -1,0 +1,85 @@
+<html>
+    <head>
+
+<script>
+(function() {
+  const BASE = "/Andy-Orange-Belt-Saturday/";
+  const CURRENT_DIR = new URL('.', window.location.href).href;
+
+  function toRootUrl(url) {
+    if (typeof url !== 'string') return url;
+    // If Three.js already converted a relative path into a full URL inside the current subfolder, strip the subfolder
+    if (url.startsWith(CURRENT_DIR)) {
+      url = url.slice(CURRENT_DIR.length);
+    }
+    if (/^(https?:|data:|blob:|\/)/.test(url) || url.startsWith(BASE)) return url;
+    if (/\.html($|\?|#)/i.test(url)) return url;
+    return BASE + url.replace(/^\.\//, '');
+  }
+
+  // 1. Intercept fetch() for BOTH string URLs and Request objects (used by Three.js r187+ FileLoader / FBXLoader)
+  const origFetch = window.fetch;
+  window.fetch = function(input, init) {
+    if (typeof input === 'string') {
+      input = toRootUrl(input);
+    } else if (input instanceof URL) {
+      input = toRootUrl(input.href);
+    } else if (input instanceof Request) {
+      const fixedUrl = toRootUrl(input.url);
+      if (fixedUrl !== input.url) {
+        input = new Request(fixedUrl, input);
+      }
+    }
+    return origFetch.call(this, input, init);
+  };
+
+  // 2. Intercept XMLHttpRequest
+  const origOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+    if (typeof url === 'string') url = toRootUrl(url);
+    return origOpen.call(this, method, url, ...rest);
+  };
+
+  // 3. Intercept <img> src (used by Three.js TextureLoader / ImageLoader)
+  const origImgSrc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    set(url) {
+      origImgSrc.set.call(this, toRootUrl(url));
+    },
+    get() {
+      return origImgSrc.get.call(this);
+    }
+  });
+})();
+</script>
+        <title>Free Robux For You!</title>
+      <link rel="stylesheet" crossorigin href="/Andy-Orange-Belt-Saturday/assets/dima-DNGWlZow.css">
+    </head>
+    <body id="the-body"></body>
+    <script>
+        function This_is_your_dream() {
+            //alert("Congratulations!!! You got free robux!");
+            //let FlipperZero = document.createElement("p")
+            //let text = document.createTextNode("Flipper Zero")
+            //FlipperZero.appendChild(text)
+            //let body = document.getElementById("confirm-text")
+            //body.appendChild(FlipperZero)
+
+            document.location = "store.html"
+        }
+    </script>
+   <!-- <style>
+      
+    </style>-->
+    <div id="taskbar">
+        <div onclick="This_is_your_dream()"><p>Page 3</p></div>
+        <div><p onclick="document.location='Dima_do_not_hack_me.html'">Page 1</p></div>
+        <input type="text">
+    </div>
+    <br>
+    <br>
+    <div id="robux">
+        <img src="..\Images\download.jpg">
+    </div>
+    <div id="confirm-text"></div>
+</html>
