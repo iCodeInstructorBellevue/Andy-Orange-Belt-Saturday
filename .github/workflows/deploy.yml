@@ -3,7 +3,7 @@ name: Deploy Vite Three.js to Pages
 on:
   push:
     branches:
-      - main # Change to your target deployment branch
+      - final-deploy
 
 permissions:
   contents: read
