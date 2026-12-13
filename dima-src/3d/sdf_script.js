@@ -5,7 +5,7 @@ import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 async function init() {
   const [vertexShader, fragmentShader] = await Promise.all([
     fetch('./shaders/sdf.vert').then((res) => res.text()),
-    fetch('./shaders/sdf.frag').then((res) => res.text()),
+    fetch('./shaders/dima-sdf.frag').then((res) => res.text()),
   ]);
 
   const scene = new THREE.Scene();
