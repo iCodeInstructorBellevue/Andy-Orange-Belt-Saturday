@@ -22,7 +22,6 @@ function getHtmlEntries(dir, entries = {}) {
 }
 
 // 2. Vite plugin to inject a global root-path resolver into every HTML <head>
-// 2. Vite plugin to inject a global root-path resolver into every HTML <head>
 function resolveAssetsToRootPlugin() {
   return {
     name: 'resolve-assets-to-root',
@@ -30,6 +29,12 @@ function resolveAssetsToRootPlugin() {
       order: 'pre',
       handler(html, ctx) {
         const base = ctx.server ? '/' : REPO_BASE;
+
+        // Automatically add type="module" to local <script src="..."> tags so Vite bundles them
+        html = html.replace(
+          /<script\b(?![^>]*\btype\s*=)(?=[^>]*\bsrc\s*=\s*["'](?!https?:|\/\/)[^"']+["'])[^>]*>/gi,
+          (match) => match.replace('<script', '<script type="module"')
+        );
 
         const script = `
 <script>

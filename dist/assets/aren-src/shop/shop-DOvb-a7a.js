@@ -1,0 +1,1 @@
+import"../../modulepreload-polyfill-P2Xu9kJm.js";var e=0,t=document.getElementById(`coin-text-start`),n=document.getElementById(`buy-coin-button`),r=document.createElement(`p`);r.innerText=e,t.append(r),n.addEventListener(`click`,n=>{e++,t.children[0]&&t.children[0].remove();let r=document.createElement(`p`);r.innerText=e,t.append(r)});
