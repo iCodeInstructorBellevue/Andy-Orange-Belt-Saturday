@@ -242,10 +242,10 @@ float shapeMandelbulb(vec3 point) {
 
 float map(vec3 point) {
     // --- LEVEL 1: Simple Sphere ---
-    // return shapeSphere(point, 1.8);
+    return shapeSphere(point, 1.8);
 
     // --- LEVEL 2: Rounded Box ---
-    return shapeBox(point, vec3(0.6, 0.6, 0.6), 0.01);
+    // return shapeBox(point, vec3(0.6, 0.6, 0.6), 0.01);
 
     // --- LEVEL 3: Donut ---
     // return shapeDonut(point, 0.75, 0.25);
@@ -464,11 +464,39 @@ float hash31(vec3 p3) {
 
 vec3 getSurfaceColor(vec3 hitPosition, vec3 surfaceNormal) {
     // Define a few easy-to-read paint colors (Red, Green, Blue from 0.0 to 1.0)
-    vec3 colorCoral  = vec3(0.95, 0.35, 0.25);
-    vec3 colorCyan   = vec3(0.15, 0.85, 0.90);
-    vec3 colorGold   = vec3(1.00, 0.80, 0.20);
-    vec3 colorPurple = vec3(0.55, 0.25, 0.95);
-    vec3 colorGreen = vec3(0.67, 0.68, 0.48);
+    
+    float elevation = worldMapNoise(surfaceNormal);
+    float latitude = abs(surfaceNormal.y);
+    float biomeNoise = fbm(surfaceNormal * 2.0) * 0.15;
+    float adjustedLatitude = clamp(latitude + biomeNoise, 0.0, 1.0);
+
+    vec3 deepOcean = vec3(0.01, 0.08, 0.25);
+    vec3 shallowWater = vec3(0.0, 0.45, 0.65);
+    vec3 beachSand = vec3(0.76, 0.70, 0.5);
+    vec3 forestGreen = vec3(0.13, 0.28, 0.10);
+    vec3 desertYellow = vec3(0.72, 0.58, 0.36);
+    vec3 mountainRock = vec3(0.32, 0.29, 0.27);
+    vec3 snowWhite = vec3(0.95, 0.96, 0.98);
+
+    if (elevation < 0.5) {
+        float depth = smoothstep(0.15, 0.5, elevation);
+        vec3 waterColor = mix(deepOcean, shallowWater, depth);
+
+        float iceWeight = smoothstep(0.78, 0.88, adjustedLatitude);
+        return mix(waterColor, snowWhite, iceWeight);
+    }
+    else {
+        float landHeight = (elevation - 0.5) * 2.0;
+        float desertWeight = smoothstep(0.12, 0.28, adjustedLatitude)
+                                * (1.0 - smoothstep(0.35, 0.52, adjustedLatitude));
+        vec3 baseLand = mix(forestGreen, desertYellow, desertWeight);
+        vec3 color = mix(beachSand, baseLand, smoothstep(0.0, 0.06, landHeight));
+        color = mix(color, mountainRock, smoothstep(0.45, 0.72, landHeight));
+        color = mix(color, snowWhite, smoothstep(0.72, 0.9, landHeight));
+        float polarWeight = smoothstep(0.7, 0.82, adjustedLatitude);
+        color = mix(color, snowWhite, polarWeight);
+        return color;
+    }
     // ------------------------------------------------------------------------
     // PATTERN 1: SOLID PAINT (Constant Numbers)
     // Desmos Concept: y = 0.5 (A flat horizontal line—no matter where x is,
@@ -503,9 +531,8 @@ vec3 getSurfaceColor(vec3 hitPosition, vec3 surfaceNormal) {
     // return mix(colorCoral, colorCyan, weight);
 
     // world ?
-    // float weight = worldMapNoise(surfaceNormal);
-    float weight = hash31(floor(surfaceNormal * 10.0));
-    return mix(colorGold, colorPurple, weight);
+    // float weight = hash31(floor(surfaceNormal * 10.0));
+    // return mix(, weight);
 
 
     // ------------------------------------------------------------------------
