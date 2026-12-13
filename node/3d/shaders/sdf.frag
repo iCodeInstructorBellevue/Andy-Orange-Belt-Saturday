@@ -242,7 +242,7 @@ float shapeMandelbulb(vec3 point) {
 
 float map(vec3 point) {
     // --- LEVEL 1: Simple Sphere ---
-    return shapeSphere(point, 1.8);
+    // return shapeSphere(point, 1.8);
 
     // --- LEVEL 2: Rounded Box ---
     // return shapeBox(point, vec3(0.6, 0.6, 0.6), 0.01);
@@ -254,14 +254,14 @@ float map(vec3 point) {
     // return shapeCapsule(point, 0.2, 0.2);
 
     // --- LEVEL 5: Hollow Box with Liquid Orbiting Sphere ---
-    // float outerBox = shapeBox(point, vec3(0.65, 0.65, 0.65), 0.08);
-    // float innerHole = shapeSphere(point, 0.82);
-    // float hollowCage = carveHole(outerBox, innerHole);
+    float outerBox = shapeBox(point, vec3(0.65, 0.65, 0.65), 0.08);
+    float innerHole = shapeSphere(point, 0.82);
+    float hollowCage = carveHole(outerBox, innerHole);
 
-    // vec3 movingOffset = vec3(sin(iTime * 2.0) * 0.9, 0.0, cos(iTime * 2.0) * 0.9);
-    // float orbitingBlob = shapeSphere(point - movingOffset, 0.35);
+    vec3 movingOffset = vec3(sin(iTime * 2.0) * 0.9, 0.0, cos(iTime * 2.0) * 0.9);
+    float orbitingBlob = shapeSphere(point - movingOffset, 0.35);
     
-    // return liquidBlend(hollowCage, orbitingBlob, 0.25);
+    return liquidBlend(hollowCage, orbitingBlob, 0.25);
 
     // --- LEVEL 6: Twisted Box (Uncomment below and comment Level 5 above) ---
     // vec3 warpedPoint = twistSpace(point, sin(iTime) * 2.5);
@@ -504,8 +504,42 @@ vec3 getSurfaceColor(vec3 hitPosition, vec3 surfaceNormal) {
     // world ?
     // float weight = worldMapNoise(surfaceNormal.yx);
     // float weight = length(surfaceNormal.yz) / 2.0;
-    float weight = worldMapNoise(surfaceNormal.xyz * 10.0);
-    return mix(colorGreen, colorBlue, weight);
+    // float elevation = worldMapNoise(surfaceNormal.xyz * 10.0);
+    // float latitude = abs(surfaceNormal.y);
+    // float biomeNoise = fbm(surfaceNormal.xyz * 20.0) * 0.15;
+    // float adjustedLatitude = clamp(latitude + biomeNoise, 0.0, 1.0);
+
+    // vec3 deepOcean = vec3(0.01, 0.08, 0.25);
+    // vec3 shallowWater = vec3(0.0, 0.45, 0.65);
+    // vec3 beachSand = vec3(0.76, 0.70, 0.5);
+    // vec3 forestGreen = vec3(0.13, 0.28, 0.10);
+    // vec3 desertYellow = vec3(0.72, 0.58, 0.36);
+    // vec3 mountainRock = vec3(0.32, 0.29, 0.27);
+    // vec3 snowWhite = vec3(0.95, 0.96, 0.98);
+
+    // if (elevation < 0.5) {
+    //     // do water
+    //     float depth = smoothstep(0.15, 0.5, elevation);
+    //     vec3 waterColor = mix(deepOcean, shallowWater, depth);
+
+    //     float iceWeight = smoothstep(0.78, 0.88, adjustedLatitude);
+    //     return mix(waterColor, snowWhite, iceWeight);
+    // } 
+    // else {
+    //     // do land
+    //     float landHeight = (elevation - 0.5) * 2.0;
+    //     float desertWeight = smoothstep(0.12, 0.28, adjustedLatitude) 
+    //                             * (1.0 - smoothstep(0.35, 0.52, adjustedLatitude));
+    //     vec3 baseLand = mix(forestGreen, desertYellow, desertWeight);
+    //     vec3 color = mix(beachSand, baseLand, smoothstep(0.0, 0.06, landHeight));
+    //     color = mix(color, mountainRock, smoothstep(0.45, 0.72, landHeight));
+    //     color = mix(color, snowWhite, smoothstep(0.72, 0.9, landHeight));
+    //     float polarWeight = smoothstep(0.7, 0.82, adjustedLatitude);
+    //     color = mix(color, snowWhite, polarWeight);
+    //     return color;
+    // }
+
+    // return mix(colorGreen, colorBlue, elevation);
     // return surfaceNormal;
 
 
@@ -523,9 +557,9 @@ vec3 getSurfaceColor(vec3 hitPosition, vec3 surfaceNormal) {
     // Desmos Concept: Type `y = mod(floor(x * 3), 2)` to see space chopped 
     // into alternating 0 and 1 tiles.
     // ------------------------------------------------------------------------
-    // vec3 gridCells = floor(hitPosition * 4.0);
-    // float checker = mod(gridCells.x + gridCells.y + gridCells.z, 2.0);
-    // return mix(colorCyan, colorGold, checker);
+    vec3 gridCells = floor(hitPosition * 4.0);
+    float checker = mod(gridCells.x + gridCells.y + gridCells.z, 2.0);
+    return mix(colorCyan, colorGold, checker);
 
 
     // ------------------------------------------------------------------------
